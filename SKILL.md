@@ -326,7 +326,8 @@ Several databases can be open at once. To carry work from a documented build to 
   next to accepted ones; repeat. Reference correlators find nothing until matches are
   accepted. `auto_version_track` does it all with Ghidra's defaults, accepting and applying on
   its own judgement. Each apply is one undo step that reverts the markup AND the match
-  statuses. VT reads the source's SAVED state (`save_source=true` saves it first). Sessions
+  statuses. VT reads the source's SAVED state (`save_source=true` saves it first); a Ghidra
+  Server source that is not checked out is read at its server version. Sessions
   are not saved: they end with `close_version_track` or when the target closes.
 - What changed: `diff_programs` ranks changed functions (code, callees, size); `diff_strings`
   lists strings added or removed; `diff_functions_across(level="decompiled")` diffs one pair as
@@ -370,7 +371,7 @@ Errors are tool errors whose JSON carries `error_type`.
 | `ReadOnly` on save | Server program not checked out | `checkout_file` |
 | `DecompilationFailed` | Decompiler gave up (`timeout_s`, default 60) | Raise `timeout_s`, or read `disassemble_function`; check bounds with `list_function_ranges` |
 | `EditDisplaced` from `edit_decompiler_variables` | A wider type would overlap (and Ghidra would silently delete) a neighbouring variable | Retype the neighbour first, or pass `allow_displace=true` deliberately |
-| `UnsavedSource` from `version_track` | VT reads the source's saved state | `save_database` on the source, or `save_source=true` |
+| `UnsavedSource` from `version_track` | VT reads the source's saved state; a server source not checked out cannot be saved | `save_database` on the source, or `save_source=true`; for a server source, `checkout_file` first or `undo` the edits |
 | A `NotFound` lists close names | A typo or a renamed symbol | Pick from the suggestions in the error |
 | `NotFound` renaming a variable | Name changed after a prototype edit, or a phantom | `list_decompiler_variables` again; skip phantoms |
 | `create_function` fails at a candidate | Shared epilogue or inside another body | Skip; the code belongs to a neighbour |
