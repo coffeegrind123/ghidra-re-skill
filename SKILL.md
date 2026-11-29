@@ -302,18 +302,20 @@ function; `execute` for transitive walks (example above).
 Several databases can be open at once. To carry work from a documented build to a new one:
 
 - `match_functions(source_database, target_database, algorithm=...)` pairs functions; one
-  pair per function on both sides, never many-to-one. Measured on two library version pairs
-  with debug-symbol truth (functions of 10+ instructions, precision / recall):
+  pair per function on both sides, never many-to-one. Measured with debug-symbol truth
+  (functions of 10+ instructions, precision / recall) on two version pairs of a small
+  library, a large library (about 2000 functions) and one library built by gcc and by clang:
 
   | algorithm | precision | recall | notes |
   |---|---|---|---|
-  | `fid_specific` (default) | 1.00 | 0.03-0.15 | unique hashes only |
-  | `fuzzy` | 0.99-1.00 | 0.22-0.27 | adds similarity matches; review `score` |
-  | `vt` | 1.00 | 0.46-0.53 | Version Tracking: identical code and same-name pairs as seeds, then matches through matched callers, callees and data |
-  | `bsim` | 0.99 | 0.83-0.90 | same seeds, then BSim decompiler similarity (confidence >= 10); slow, decompiles both programs; review the pairs |
+  | `fid_specific` (default) | 0.99-1.00 | 0.00-0.15 | unique hashes only; safest for unattended renames |
+  | `bsim` | 0.96-1.00 | 0.57-0.94 | **use for changed functions**: same seeds as `vt`, then BSim decompiler similarity (confidence >= 10); the only similarity method that survives a compiler change; faster than `fuzzy` on large programs; review the pairs |
+  | `vt` | 0.98-1.00 | 0.37-0.80 | Version Tracking: identical code and same-name pairs as seeds, then matches through matched callers, callees and data |
+  | `fuzzy` | 0.99-1.00 | 0.00-0.44 | instruction-byte similarity: same compiler only (found nothing across gcc/clang); use when the target's undo history must survive; review `score` |
 
   `vt` and `bsim` open a Version Tracking session on the target, which clears the target's
-  undo history (Ghidra joins the two undo stacks).
+  undo history (Ghidra joins the two undo stacks). Wrong pairs from every body-based method
+  are look-alikes: identical-body functions and near-twin variants.
 - `propagate_documentation(...)` takes the same algorithms and copies names, prototypes,
   plate and line comments, labels, locals and the data types they use; one undo step;
   `dry_run=true` previews. Comments and labels copy only between bodies of identical layout.

@@ -100,7 +100,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Task | Tools |
 |---|---|
 | Hashes | `get_function_hashes` (FID / Version Tracking) |
-| Match functions | `match_functions` (`algorithm`: `fid_specific` unique hashes, `fuzzy`, `vt`, `bsim`; see SKILL.md "Across Builds") |
+| Match functions | `match_functions` (`algorithm`: `fid_specific` unique hashes, `bsim` for changed code, `vt`, `fuzzy`; see SKILL.md "Across Builds") |
 | Copy documentation | `propagate_documentation` (names, prototypes, comments, locals, the types they use; one undo step), or `get_function_documentation` + `apply_function_documentation` |
 | Compare | `diff_programs` (what changed, function by function), `diff_strings`, `diff_functions_across` |
 | Ghidra Version Tracking | `version_track`, `auto_version_track`; on the target: `version_track_matches`, `apply_version_tracking`, `version_track_correlate`, `version_track_sessions`, `close_version_track` |
