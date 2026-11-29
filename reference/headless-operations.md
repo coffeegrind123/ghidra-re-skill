@@ -33,9 +33,16 @@ After `wait_for_analysis`: `get_database_info` for `processor`, `bitness`, `imag
 
 - Full auto-analysis of a large binary takes minutes; `wait_for_analysis` blocks until done.
   Decompiler-based analyzers can stall on pathological functions.
+- Bound it with `open_database(..., analysis_timeout_s=900)`, or `timeout_s` on
+  `run_auto_analysis` / `reanalyze_range`. It is a stop request: the running analyzer
+  finishes its step first. A stopped run is not an error. The database is ready, the
+  partial results stay, and the program is left unmarked as analyzed: `wait_for_analysis`
+  returns `analyzed: false` and a warning, and `run_auto_analysis` returns
+  `completed: false`. Version-tracking tools refuse an unanalyzed program, so rerun
+  analysis before using them.
 - `run_auto_analysis` re-runs full analysis on an open program and waits. It really analyzes:
-  it returns `functions_before`, `functions_after` and `seconds`. It blocks the database
-  meanwhile. It is refused inside `batch`.
+  it returns `functions_before`, `functions_after`, `seconds` and `completed`. It blocks the
+  database meanwhile. It is refused inside `batch`.
 - `reanalyze_range(start_address, end_address)` disassembles a range and then runs the
   auto-analysis pass over the program. Use it after patching or creating code in one place.
 - When you need only a few functions in a big binary, skip whole-program analysis: open
@@ -166,6 +173,10 @@ For a systematic sweep, see [orphaned-code-discovery.md](orphaned-code-discovery
 | `GHIDRA_MCP_DISABLE_EXECUTE=1` | Removes `execute` |
 | `GHIDRA_MCP_DISABLE_BATCH=1` | Removes `batch` |
 | `GHIDRA_MCP_MAX_WORKERS` | Most databases open at once |
+| `GHIDRA_MCP_CATALOG_CACHE_DIR` | Where the tool catalog is cached (default `~/.cache/re-mcp-ghidra/catalog`); a sandboxed client must point it at a writable directory, or every start launches a JVM just to list tools |
+| `GHIDRA_MCP_CATALOG_CACHE=0` | Always read the tool catalog from a worker |
+| `GHIDRA_MCP_PROJECT_LINKS_DIR` | Where symlinks go for project directories Ghidra 12.1+ refuses (a leading `.` or an odd character in any path element); default `<tmp>/ghidra-mcp-next-<uid>/links` |
+| `GHIDRA_MCP_ANALYSIS_TIMEOUT_S` | Default auto-analysis deadline in seconds (none when unset). A stopped analysis keeps its partial results, leaves the program unmarked as analyzed and warns in `wait_for_analysis`; the `analysis_timeout_s` / `timeout_s` arguments override it |
 | `GHIDRA_MCP_SERVER_USER` / `GHIDRA_MCP_SERVER_PASSWORD` | Ghidra Server credentials |
 
 Requirements: Ghidra 12.0 or newer, JDK 21 (a JDK, to compile Java GhidraScripts).
