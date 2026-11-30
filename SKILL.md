@@ -261,6 +261,9 @@ Full workflow: [reference/data-type-investigation.md](reference/data-type-invest
 2. Collect offset accesses from the function and its callers (`get_xrefs_to`, then
    `decompile_function` each; `decompile_functions(filter_pattern=...)` for a named group).
 3. `list_structures(filter_pattern=...)` / `get_structure` for an existing match.
+   `infer_structure(function_address, variable_name="param_1")` builds one from the
+   variable's accesses (following it into callees) and retypes the variable; run it again
+   from another function using the same pointer to extend it, then rename the fields.
 4. Create in one batch: `parse_type_declaration` with the whole struct, or `create_structure`
    + `add_struct_member` ops. Name by identity (`Connection`, not `InitializedConnection`).
 5. Apply in the same batch: `set_function_prototype` or `retype_decompiler_variable` with

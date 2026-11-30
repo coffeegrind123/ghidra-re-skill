@@ -170,7 +170,7 @@ For a systematic sweep, see [orphaned-code-discovery.md](orphaned-code-discovery
 |---|---|
 | `GHIDRA_INSTALL_DIR` | Ghidra installation (auto-detected if unset) |
 | `GHIDRA_MCP_SCRIPT_DIRS` | Extra GhidraScript dirs, `:`-separated |
-| `GHIDRA_MCP_DISABLE_EXECUTE=1` | Removes `execute` |
+| `GHIDRA_MCP_DISABLE_EXECUTE=1` | Removes `execute`; `run_ghidra_script` then runs only scripts inside the script directories |
 | `GHIDRA_MCP_DISABLE_BATCH=1` | Removes `batch` |
 | `GHIDRA_MCP_MAX_WORKERS` | Most databases open at once |
 | `GHIDRA_MCP_CATALOG_CACHE_DIR` | Where the tool catalog is cached (default `~/.cache/re-mcp-ghidra/catalog`); a sandboxed client must point it at a writable directory, or every start launches a JVM just to list tools |

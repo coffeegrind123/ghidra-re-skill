@@ -33,7 +33,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Program summary | `get_database_info` *L* |
 | Functions | `list_functions` *L*, `get_function` *L*, `get_function_prototype`, `list_function_ranges`, `get_stack_frame` |
 | Decompile | `decompile_function` *L* (`line_numbers=true` numbers each line; `timeout_s`), `decompile_functions` (expensive, filter it), `get_decompiler_tokens` |
-| Disassemble | `disassemble_function` *L*, `decode_instruction`, `decode_instructions`, `disassemble_functions` |
+| Disassemble | `disassemble_function` *L* (paged: `offset`, `limit`, `include_bytes`), `decode_instruction`, `decode_instructions`, `disassemble_functions` |
 | Variables | `list_decompiler_variables`, `get_function_vars`, `find_variable_accesses` (every read and write of one variable) |
 | What is at an address | `get_address_info`, `get_code_unit`, `get_type_info`, `read_bytes` |
 | Control flow | `get_basic_blocks`, `get_cfg_edges`, `get_switch_info`, `list_switches` |
@@ -52,7 +52,8 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Whole call graph | `analyze_call_graph` (summary, path, scc, roots, leaves, edges) |
 | Missed code | `find_code_gaps`, `find_function_candidates` (referenced code outside any function), `score_documentation` |
 | Strings | `list_strings` *L*, `find_code_by_string` *L*, `create_string` |
-| Bytes / instruction text | `search_bytes` (`??` / `?` wildcards), `search_text`, `find_constant_uses` (a value or a range in operands) |
+| Defined data | `list_defined_data` (by type regex, label regex, memory block) |
+| Bytes / instruction text | `search_bytes` (`??` / `?` wildcards), `make_byte_pattern` (shortest unique pattern for code at an address; address operands and relocations wildcarded), `search_text`, `find_constant_uses` (a value or a range in operands) |
 | Decompiled C | `search_decompiled` (regex over every function's C; resumable with `cursor`) |
 | Comments | `search_comments` (all five kinds) |
 | Imports, exports, entry | `list_imports` (with ordinals), `list_exports`, `list_entry_points`, `find_import_references` (every use of an import, through thunks and pointers) |
@@ -79,7 +80,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Comments | `set_comment` (`comment_type`: eol, pre, post, plate, repeatable), `set_decompiler_comment` (`line=` from `decompile_function(line_numbers=true)`), `set_function_comment`, `get_comment`, `get_function_comment`, `get_decompiler_comments` |
 | Functions | `create_function`, `delete_function`, `add_function_range`, `remove_function_range` |
 | Code and data | `disassemble_at`, `clear_code_units`, `create_data`, `create_array`, `set_type`, `apply_type_at_address`, `set_operand_format` |
-| Patching | `assemble_instruction` (dry run), `patch_instruction`, `patch_bytes` |
+| Patching | `assemble_instruction` (dry run), `patch_instruction` (newline-separated instructions, disassembled in place; the first use per processor builds the assembler, ~30 s on x86-64), `patch_bytes` |
 | Xrefs | `add_code_xref`, `add_data_xref`, `delete_code_xref`, `delete_data_xref` |
 | Memory blocks | `create_memory_block`, `rename_memory_block`, `set_memory_block_permissions`, `delete_memory_block`, `set_image_base` |
 | Colors | `set_color`, `get_color` |
@@ -89,7 +90,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Task | Tools |
 |---|---|
 | Whole type from C | `parse_type_declaration`, `parse_c_source` |
-| Structs | `create_structure`, `add_struct_member`, `rename_struct_member`, `retype_struct_member`, `delete_struct_member`, `get_structure`, `list_structures`, `delete_structure` |
+| Structs | `infer_structure` (Auto Create Structure from a pointer variable's accesses), `create_structure`, `add_struct_member`, `rename_struct_member`, `retype_struct_member`, `delete_struct_member`, `get_structure`, `list_structures`, `delete_structure` |
 | Enums | `create_enum`, `add_enum_member`, `rename_enum_member`, `delete_enum_member`, `get_enum_members`, `list_enums`, `rename_enum`, `delete_enum` |
 | Any type | `get_data_type`, `list_data_types`, `delete_data_type`, `rename_data_type`, `clone_data_type` |
 | Organise | `list_data_type_categories`, `create_data_type_category`, `move_data_type`, `consolidate_data_types` (merge duplicates) |
