@@ -81,6 +81,10 @@ Read this when a tool behaves unexpectedly. Promote durable rules into SKILL.md.
   `list_decompiler_variables`, and set types explicitly.
 - **`apply_type_at_address` needs the exact, case-sensitive type name**; `set_type` accepts C
   spellings (`char *`, `unsigned short`) and matches names case-insensitively.
+- **Deleting a type that is still used is refused** (`TypeInUse`, with the uses listed):
+  Ghidra would silently turn every use (data, return types, parameters, locals, members,
+  typedefs) into `undefined`. Retype the uses first, or pass `force=true` and read
+  `replaced_uses`.
 
 ## Strings and xrefs
 
@@ -91,8 +95,16 @@ Read this when a tool behaves unexpectedly. Promote durable rules into SKILL.md.
   run the same search for a string you know is used.
 - **`get_xrefs_to` reaching its `limit`** (default 100) is a signal: a global with 100+
   references is a central state or config variable.
+- **`get_xrefs_to(context_lines=N)`** returns the decompiled lines around each reference,
+  decompiling the page's referencing functions in parallel (a few seconds for ~50 callers).
+  `context` is empty for references outside any function (pointer tables, unwind data).
 
 ## Addresses and porting between builds
+
+- **How a string becomes an address.** `0x401000` is hex. Zero-padded digits (`00401000`,
+  what Ghidra and `str(addr)` print) are hex. Other all-digit strings (`4198400`) are
+  decimal. A word spelled like hex (`dead`, `cafe12`) is a symbol name when one exists,
+  and the number only otherwise. When in doubt, write `0x`.
 
 - **Ghidra addresses include the image base.** Read `image_base` from `get_database_info`;
   RVA = Ghidra address - image base, live address = runtime base + RVA. PE EXEs commonly base
