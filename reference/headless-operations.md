@@ -178,6 +178,7 @@ For a systematic sweep, see [orphaned-code-discovery.md](orphaned-code-discovery
 | `GHIDRA_MCP_PROJECT_LINKS_DIR` | Where symlinks go for project directories Ghidra 12.1+ refuses (a leading `.` or an odd character in any path element); default `<tmp>/ghidra-mcp-next-<uid>/links` |
 | `GHIDRA_MCP_ANALYSIS_TIMEOUT_S` | Default auto-analysis deadline in seconds (none when unset). A stopped analysis keeps its partial results, leaves the program unmarked as analyzed and warns in `wait_for_analysis`; the `analysis_timeout_s` / `timeout_s` arguments override it |
 | `GHIDRA_MCP_RESTORE_FDE_FUNCTIONS=0` | Do not create functions at unwind-table (FDE) starts that Ghidra 12.2+ leaves as bare code; on by default, it restores static functions reached only through pointer tables |
+| `GHIDRA_MCP_DECOMPILER_THREADS` | Decompiler processes for bulk decompiles (`decompile_functions`, `search_decompiled`); default Ghidra's pool size (CPUs + 1, at most 10), `1` decompiles one at a time |
 | `GHIDRA_MCP_SERVER_USER` / `GHIDRA_MCP_SERVER_PASSWORD` | Ghidra Server credentials |
 
 Requirements: Ghidra 12.0 or newer, JDK 21 (a JDK, to compile Java GhidraScripts).
