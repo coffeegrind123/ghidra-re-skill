@@ -120,6 +120,21 @@ rather than "you are 64 KB low".
 - Addresses that came from Ghidra (`search_bytes`, `list_functions`) are already in Ghidra
   space: do not rebase them.
 - RVA = Ghidra address - image base; live address = runtime base + RVA.
+- To skip the arithmetic for a `.so` you will compare with `nm`, Frida or another
+  disassembler's offsets, load it at 0: `open_database(file_path=...,
+  loader_options={"Image Base": "0"})`. Measured: same functions and entry points,
+  addresses equal to the file's vaddrs. It applies at import; an existing project keeps
+  its base (`set_image_base` moves it).
+
+## Symbols missing from a packed or hardened ELF
+
+Ghidra reads dynamic symbols through the `.dynsym` section header. A hardened library
+can shrink that header while the dynamic hash table (what the run-time linker uses) still
+covers every symbol. Measured with the size cut from 128 entries to 3: 4 entry points
+instead of 93, 60 named functions instead of 164. `open_database` warns when the two
+counts disagree. The fix is outside Ghidra: in a copy of the file set `.dynsym`'s
+`sh_size` to the table's count times `sh_entsize` (`readelf --dyn-syms -D` lists what the
+table covers), then open the copy.
 
 ## Data pattern searching
 
