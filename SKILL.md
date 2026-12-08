@@ -391,6 +391,7 @@ Errors are tool errors whose JSON carries `error_type`.
 | A `NotFound` lists close names | A typo or a renamed symbol | Pick from the suggestions in the error |
 | `NotFound` renaming a variable | Name changed after a prototype edit, or a phantom | `list_decompiler_variables` again; skip phantoms |
 | `create_function` fails at a candidate | Shared epilogue or inside another body | Skip; the code belongs to a neighbour |
+| Code after a call is undefined, or a function ends at a call | Analysis marked an ordinary callee non-returning and cleared the fall-through | `set_function_flags(address=<callee>, noreturn=false)`, then `clear_flow_and_repair(address=<call>)`; see gotchas |
 | `get_function` finds nothing at an `nm` address | `.so`/PIE image base not added | Add `image_base` from `get_database_info`; verify on two known symbols |
 | `search_bytes` for a string's address finds nothing, but it is used | 32-bit PIC reaches data GOT-relative | Search `disp = target - got_base`, trying `.got` and `.got.plt` |
 | Analysis done but a call site has no function | Auto-analysis under-covers large PIC `.so` | `create_function` at the site, or decode raw bytes in `execute` |

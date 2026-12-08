@@ -86,6 +86,20 @@ Read this when a tool behaves unexpectedly. Promote durable rules into SKILL.md.
   typedefs) into `undefined`. Retype the uses first, or pass `force=true` and read
   `replaced_uses`.
 
+## Wrongly non-returning callees
+
+The "Non-Returning Functions - Discovered" analyzer marks a callee `noreturn` when enough
+of its call sites look like dead ends (an error path, a call followed by padding). Every
+call to it then loses its fall-through, and the code after each call is left undefined or
+cleared: handlers vanish, functions end early, `find_code_gaps` grows. Symptom: a call with
+no fall-through edge, no `ret` or epilogue after it, and a callee that plainly returns.
+
+Fix: `set_function_flags(address=<callee>, noreturn=false)`, then
+`clear_flow_and_repair(address=<a call site>)` to rebuild the code it cut off (one undo
+step). On a fresh import of a binary where this keeps happening, turn the analyzer off
+first: `configure_analyzer(name="Non-Returning Functions - Discovered", enabled=false)`,
+then `run_auto_analysis`.
+
 ## Strings and xrefs
 
 - **Strings and xrefs exist only after the analyzers that create them ran.** On a program
