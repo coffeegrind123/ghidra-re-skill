@@ -42,6 +42,21 @@ Read in parallel: `decompile_function`, `list_decompiler_variables`, `get_functi
 | Callback/Handler | Event-driven entry | Triggers and expected state |
 | Public API | Exported symbol | Maximum rigour, all sections |
 
+Name from evidence, not from a guess. Evidence that names a function:
+
+| Evidence | Example | Reads as |
+|---|---|---|
+| Calls a string compare and references 3+ strings | `strcmp(arg, "get")`, `"set"`, `"del"` | parser or command dispatcher (text to enum) |
+| Paired calls | alloc/free, lock/unlock, open/close on one handle | constructor/destructor, critical section, resource wrapper |
+| Argument patterns | `socket(2, 1, 0)`, `memset(p, 0, n)` then field stores | TCP socket setup, struct init |
+| A unique constant | `0x67452301` (MD5/SHA-1 init), `0xEDB88320` (CRC-32) | the algorithm; `find_crypto_constants` covers tables |
+| Strings only it uses | an error message, a format string | its purpose, often its source name |
+
+Find the string compare by what it is, not by name: in a stripped static binary it is a
+`FUN_`. Use its import, `apply_function_id`, or a leaf that loops over two byte pointers
+until a difference or a zero. `get_call_arguments(function=<compare>)` then lists every
+string each caller compares against.
+
 ## Step 2: Plan
 
 - **Name**: PascalCase, verb first (`ParseConfigBlock`, `ValidatePacketHeader`). Check it is
