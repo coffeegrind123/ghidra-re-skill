@@ -105,6 +105,21 @@ bound. `rets > 1` (MULTI-RET) suggests several small functions in one gap.
 
 Padding filtered: `0xCC` (INT3), `0x90` (NOP), `0x00`.
 
+### Prologue patterns (AArch64)
+
+Instructions are 4-byte little-endian words; search with `search_bytes` wildcards.
+
+| Pattern | Bytes | Confidence |
+|---|---|---|
+| PACIASP (pointer authentication) | `3F 23 03 D5` | HIGH |
+| BTI C (branch target) | `5F 24 03 D5` | HIGH (also marks indirect-call targets) |
+| STP x29, x30, [sp, #-N]! | `FD 7B ?? A9` | HIGH |
+| SUB sp, sp, #N | `FF ?? ?? D1` | MEDIUM (functions with a frame but no saved link register) |
+
+Padding filtered: `1F 20 03 D5` (NOP), `00 00 00 00`. A candidate one of these finds after
+an unconditional `b` / `ret` is a start; one in the middle of a flattened function is a
+block of it (see Edge Cases).
+
 ## Step 2: Classify Candidates
 
 Inspect uncertain ones with `decode_instructions(address, count=20)` (works on code with no
@@ -182,5 +197,11 @@ Next: re-run the scanner for newly exposed gaps
   `get_switch_info` / `list_switches`: if one switch dispatch references it, it is a case
   block.
 - **MULTI-RET gaps**: create the first function, re-scan; the gap splits.
+- **Handler tables**: arrays of `{name, handler}` records (a command table, an opcode
+  table) point at code analysis never reached. Apply a struct whose handler field is a
+  pointer to a function definition (`parse_type_declaration`, `create_array`), then
+  `create_function` at each *distinct* target.
+- **Wrongly non-returning callees** clear the code after every call to them: see
+  [gotchas.md](gotchas.md) before treating those gaps as orphans.
 - **Code after an unconditional JMP**: Ghidra stops flow there. The code after it may be a real
   function.
