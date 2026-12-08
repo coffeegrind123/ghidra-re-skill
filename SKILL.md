@@ -290,15 +290,26 @@ function; `execute` for transitive walks (example above).
 
 ## Phase 7: Security Analysis
 
-- `list_imports(module_filter=...)` and `search_text(pattern="CALL.*(VirtualAlloc|CreateRemoteThread|WriteProcessMemory)")`
-  for injection, persistence, network and crypto APIs.
-- `list_strings` / `find_code_by_string` for URLs, IPs, registry keys, paths, mutex names;
-  `search_bytes` for crypto constants and known signatures.
-- Strings that name APIs but are absent from imports mean runtime resolution
-  (`GetProcAddress`, `dlsym`): follow them with `find_code_by_string`.
-- Anti-analysis: `search_text` for `rdtsc`, `cpuid`, `int3`, and `IsDebuggerPresent`
-  references; `get_analysis_problems` for bad disassembly in packed regions.
-- Decompile and document every flagged function (Phase 2).
+Ordered steps with a check each, in
+[reference/security-analysis.md](reference/security-analysis.md): malware, vulnerability
+triage from dangerous calls, Android `.so`. The tools:
+
+- `find_capabilities` (capa rules: ATT&CK / MBC per function) and `mark_capabilities`
+  (bookmarks); `find_crypto_constants` (table-driven crypto and compression only: XOR,
+  RC4 and hand-written ciphers have no tables).
+- `get_call_arguments(function=...)`: every call's arguments (constant, string, symbol or
+  expression) without decompiling each caller. Read a decoder's key and length here, not
+  from its own `param_N`.
+- `find_register_value` for one register at one instruction (a syscall number, an API hash).
+- `emulate_function(address, arguments=[...])` runs a decoder, hash or checksum in
+  Ghidra's emulator: integers or byte/text buffers in, return value and buffers out;
+  imports are stubbed to return 0 (listed in `stubbed_calls`).
+- Imports and strings: `list_imports`, `find_import_references`, `list_strings`,
+  `find_code_by_string`. API names in strings but not in imports mean runtime resolution.
+- Anti-analysis: `search_text` for `rdtsc`, `cpuid`, `int3`, `svc`; `get_analysis_problems`
+  for bad disassembly in packed regions.
+- JNI libraries: `apply_jni_natives` (exports, RegisterNatives arrays, `JNI_OnLoad`).
+- Findings: one `set_bookmark(category="F-NN ...")` each, in reading order.
 
 ## Across Builds
 
@@ -418,4 +429,5 @@ nothing reads it during a session. Never write "see LEARNINGS" here; inline the 
 - [reference/hungarian-notation.md](reference/hungarian-notation.md): type-to-prefix table
 - [reference/headless-operations.md](reference/headless-operations.md): opening, analysis, addressing, byte search
 - [reference/gotchas.md](reference/gotchas.md): non-obvious failure modes and fixes
+- [reference/security-analysis.md](reference/security-analysis.md): malware steps, vulnerability triage from sinks, Android `.so`
 - [reference/dynamic-analysis.md](reference/dynamic-analysis.md): confirming offsets and behaviour at runtime (Wine, `/proc/<pid>/mem`, stub DLLs, tcpdump, PE rebasing)

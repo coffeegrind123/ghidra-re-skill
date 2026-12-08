@@ -38,6 +38,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | What is at an address | `get_address_info`, `get_code_unit`, `get_type_info`, `read_bytes` |
 | Control flow | `get_basic_blocks`, `get_cfg_edges`, `get_switch_info`, `list_switches` |
 | Operands, registers | `get_operand_value`, `find_register_value` (constant propagation over the function), `get_register_name`, `get_processor_info` |
+| Running code | `emulate_function` (one function in Ghidra's p-code emulator: arguments and buffers in, return value and buffers out, imports stubbed) |
 | Documentation gaps | `score_documentation` |
 | Triage metrics | `get_function_metrics` (bulk, `sort_by="cyclomatic"` / `"callers"`) |
 | P-code and dataflow | `get_function_pcode`, `analyze_dataflow` (where a value comes from / goes; each stop has a `kind`: constant, parameter, global, load, call_result, call_arg, store, return, ...) |
