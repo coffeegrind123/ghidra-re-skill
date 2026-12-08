@@ -333,6 +333,9 @@ Several databases can be open at once. To carry work from a documented build to 
 - `propagate_documentation(...)` takes the same algorithms and copies names, prototypes,
   plate and line comments, labels, locals and the data types they use; one undo step;
   `dry_run=true` previews. Comments and labels copy only between bodies of identical layout.
+  Structs travel as they are: between two releases of one library 60 of 430 shared
+  structs changed layout (34 in size). Re-check each carried struct with
+  `infer_structure` on a function that uses it in the new build before trusting it.
 - Ghidra's own Version Tracking, for review and its markup rules:
   `version_track(source_database, target_database, session_name)` correlates and returns the
   best one-to-one matches; then on the target: `version_track_matches(session_name)`,
