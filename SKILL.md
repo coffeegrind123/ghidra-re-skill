@@ -390,7 +390,8 @@ Errors are tool errors whose JSON carries `error_type`.
 | `UnsavedSource` from `version_track` | VT reads the source's saved state; a server source not checked out cannot be saved | `save_database` on the source, or `save_source=true`; for a server source, `checkout_file` first or `undo` the edits |
 | A `NotFound` lists close names | A typo or a renamed symbol | Pick from the suggestions in the error |
 | `NotFound` renaming a variable | Name changed after a prototype edit, or a phantom | `list_decompiler_variables` again; skip phantoms |
-| `create_function` fails at a candidate | Shared epilogue or inside another body | Skip; the code belongs to a neighbour |
+| `create_function` fails at a candidate | Shared epilogue | Skip; the code belongs to a neighbour |
+| `create_function` returns `split_from` | The address was inside that function: it succeeded and cut the parent short | A block of a function is not an entry: `undo`, unless the address really is a second entry (a table or `.init_array` points at it) |
 | Code after a call is undefined, or a function ends at a call | Analysis marked an ordinary callee non-returning and cleared the fall-through | `set_function_flags(address=<callee>, noreturn=false)`, then `clear_flow_and_repair(address=<call>)`; see gotchas |
 | `get_function` finds nothing at an `nm` address | `.so`/PIE image base not added | Add `image_base` from `get_database_info`; verify on two known symbols |
 | `search_bytes` for a string's address finds nothing, but it is used | 32-bit PIC reaches data GOT-relative | Search `disp = target - got_base`, trying `.got` and `.got.plt` |
