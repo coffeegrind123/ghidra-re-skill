@@ -301,9 +301,12 @@ triage from dangerous calls, Android `.so`. The tools:
   expression) without decompiling each caller. Read a decoder's key and length here, not
   from its own `param_N`.
 - `find_register_value` for one register at one instruction (a syscall number, an API hash).
-- `emulate_function(address, arguments=[...])` runs a decoder, hash or checksum in
-  Ghidra's emulator: integers or byte/text buffers in, return value and buffers out;
-  imports are stubbed to return 0 (listed in `stubbed_calls`).
+- `emulate_function(address, arguments=[...], memory=[...])` runs a decoder, hash or
+  checksum in Ghidra's emulator: integers or byte/text buffers in (registers, then the
+  stack), globals preset with `memory`; return value, buffers and every other write
+  (`memory_written`) out. Imports return 0 (listed in `stubbed_calls`); an `error`
+  after a return means the stack ended unbalanced. The original as the oracle for a
+  rewrite: [function-documentation.md](reference/function-documentation.md#checking-a-rewrite-against-the-original).
 - Imports and strings: `list_imports`, `find_import_references`, `list_strings`,
   `find_code_by_string`. API names in strings but not in imports mean runtime resolution.
 - Anti-analysis: `search_text` for `rdtsc`, `cpuid`, `int3`, `svc`; `get_analysis_problems`
