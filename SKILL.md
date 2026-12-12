@@ -291,8 +291,9 @@ function; `execute` for transitive walks (example above).
 ## Phase 7: Security Analysis
 
 Ordered steps with a check each, in
-[reference/security-analysis.md](reference/security-analysis.md): malware, vulnerability
-triage from dangerous calls, Android `.so`. The tools:
+[reference/security-analysis.md](reference/security-analysis.md): malware (with Windows
+TLS callbacks, anti-debug and anti-VM), vulnerability triage from dangerous calls, Android
+`.so`, Apple Mach-O. The tools:
 
 - `find_capabilities` (capa rules: ATT&CK / MBC per function) and `mark_capabilities`
   (bookmarks); `find_crypto_constants` (table-driven crypto and compression only: XOR,
@@ -441,5 +442,5 @@ nothing reads it during a session. Never write "see LEARNINGS" here; inline the 
 - [reference/hungarian-notation.md](reference/hungarian-notation.md): type-to-prefix table
 - [reference/headless-operations.md](reference/headless-operations.md): opening, analysis, addressing, byte search
 - [reference/gotchas.md](reference/gotchas.md): non-obvious failure modes and fixes
-- [reference/security-analysis.md](reference/security-analysis.md): malware steps, vulnerability triage from sinks, Android `.so`
+- [reference/security-analysis.md](reference/security-analysis.md): malware steps, Windows anti-analysis, vulnerability triage from sinks, Android `.so`, Apple Mach-O
 - [reference/dynamic-analysis.md](reference/dynamic-analysis.md): confirming offsets and behaviour at runtime (Wine, `/proc/<pid>/mem`, stub DLLs, tcpdump, PE rebasing)
