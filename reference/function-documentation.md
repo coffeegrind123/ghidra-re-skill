@@ -242,5 +242,6 @@ equal outputs on chosen inputs do.
    `stopped: "returned"` means the stack ended unbalanced: on 32-bit x86, a stubbed
    stdcall import whose argument size Ghidra doesn't know.
 
-Limits: x86 code with a `lock` prefix (atomics) stops with "Unimplemented CALLOTHER
-pcodeop (LOCK)". Floating-point arguments aren't supported (integers and pointers only).
+Limits: other userops the emulator has no definition for (for example `swi`, `cpuid`)
+stop the run with "Unimplemented userop NAME"; x86 `lock` prefixes run. Floating-point
+arguments aren't supported (integers and pointers only).
