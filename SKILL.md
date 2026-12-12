@@ -328,8 +328,12 @@ Several databases can be open at once. To carry work from a documented build to 
   | `fid_specific` (default) | 0.99-1.00 | 0.00-0.15 | unique hashes only; safest for unattended renames |
   | `bsim` | 0.96-1.00 | 0.57-0.94 | **use for changed functions**: same seeds as `vt`, then BSim decompiler similarity (confidence >= 10); the only similarity method that survives a compiler change; faster than `fuzzy` on large programs; review the pairs |
   | `vt` | 0.98-1.00 | 0.37-0.80 | Version Tracking: identical code and same-name pairs as seeds, then matches through matched callers, callees and data |
-  | `fuzzy` | 0.99-1.00 | 0.00-0.44 | instruction-byte similarity: same compiler only (found nothing across gcc/clang); use when the target's undo history must survive; review `score` |
+  | `fuzzy` | 0.99-1.00 | 0.47-0.85 | instruction-byte similarity, then the same scoring among the callers and callees of matched pairs (`method: "callgraph"`, on by default): same compiler only (found nothing across gcc/clang); on the large library, bsim's precision at 0.85 recall without clearing undo history; review `score` |
 
+  `callgraph=true` (default, every algorithm but `vt`/`bsim`) also pairs a function whose
+  hash repeats elsewhere when its matched callers and callees single it out; with
+  `fid_specific` it found no extra pairs on the measured libraries, so unattended renames
+  stay as safe. `callgraph=false` turns it off.
   `vt` and `bsim` open a Version Tracking session on the target, which clears the target's
   undo history (Ghidra joins the two undo stacks). Wrong pairs from every body-based method
   are look-alikes: identical-body functions and near-twin variants.
