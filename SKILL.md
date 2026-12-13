@@ -201,6 +201,7 @@ Every path: `open_database` -> `wait_for_analysis` -> work -> `save_database`.
 | A binary | `file_path="/path/to/binary", run_auto_analysis=true` (imports into `<dir>/ghidra_projects/`, which must be writable) |
 | A program in an existing project | `file_path="/path/to/proj.gpr", program="/folder/prog"`; `list_project_files(project=...)` lists programs without opening anything |
 | A Ghidra Server program | `file_path="ghidra://host[:port]/repo/folder/prog"`; read-only until `checkout_file` (see Ghidra Server) |
+| A file inside a container (APK, zip, fat Mach-O, dyld shared cache, firmware image) | `file_path="/path/to/container", member="/lib/arm64-v8a/libx.so"`; `list_container_files(file_path=...)` lists member paths |
 
 Then `wait_for_analysis(database=...)`, then `get_database_info` (processor, bitness,
 `image_base`, `function_count`). If auto-detection picked the wrong processor (raw firmware),

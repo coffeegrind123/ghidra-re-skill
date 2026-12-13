@@ -182,8 +182,22 @@ Work in this order. Do not decrypt or unpack before triage says where the payloa
   sites), the Objective-C and Swift Type Metadata Analyzers, and Demangler Swift. After
   `wait_for_analysis`, class and selector names appear as labels and in the decompiled
   calls. Check `get_analysis_problems` before trusting them on an unusual binary.
-- A universal (fat) binary or one library inside a dyld shared cache: `open_database` takes
-  a file path, not a member of a container. Extract the slice or the library first (`lipo
-  -thin`, a dyld-cache extractor), then open that file. Ghidra's own dyld-cache loaders
-  import a whole cache (very large), or one component chosen in its file-system browser,
-  which this server does not drive.
+- A universal (fat) binary opened whole loads one slice (x86_64 first) and the open warns
+  with the slice names. Open another with `member`: `open_database(file_path=<fat>,
+  member="/AARCH64-64-cpu0x0")`.
+- One library of a dyld shared cache, an APK's native library, a file in a zip, tar or
+  firmware image: `list_container_files(file_path=<container>)` lists ready member paths;
+  `open_database(file_path=<container>, member=<path>)` imports that file into the
+  container's project. `|` joins levels (`/lib/libx.dylib|/AARCH64-64-cpu0x0`, a slice
+  of a fat library inside a zip); `list_container_files(inside=<member>)` lists one. A
+  whole dyld cache still opens without `member`, but one library is far smaller.
+- arm64e `__auth_stubs` need nothing: Ghidra makes each a thunk named for its target, in
+  standalone binaries and in cache libraries alike.
+- Outlined code (`OUTLINED_FUNCTION_N`, from LLVM's machine outliner, common in Apple
+  arm64 builds and dyld caches, where the primary name may be `<redacted>`): these
+  fragments read the caller's registers and tail-branch to the real callee, so the
+  caller's decompile shows `OUTLINED_FUNCTION_3()` or `<redacted>()` and `unaff_` /
+  `in_` variables instead of the real call. Mark them inline
+  (`set_function_flags(address, inline=true)`, in one batch for all of them;
+  `list_names(filter_pattern="OUTLINED_FUNCTION")` finds them, secondary labels
+  included) and re-decompile: the callee and its arguments appear in the caller.
