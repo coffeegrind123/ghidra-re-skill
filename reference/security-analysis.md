@@ -197,7 +197,15 @@ Work in this order. Do not decrypt or unpack before triage says where the payloa
   arm64 builds and dyld caches, where the primary name may be `<redacted>`): these
   fragments read the caller's registers and tail-branch to the real callee, so the
   caller's decompile shows `OUTLINED_FUNCTION_3()` or `<redacted>()` and `unaff_` /
-  `in_` variables instead of the real call. Mark them inline
-  (`set_function_flags(address, inline=true)`, in one batch for all of them;
-  `list_names(filter_pattern="OUTLINED_FUNCTION")` finds them, secondary labels
-  included) and re-decompile: the callee and its arguments appear in the caller.
+  `in_` variables instead of the real call. `find_outlined_functions` finds them, by
+  name and, on stripped AArch64, by shape (tiny, reached only by `bl`, reads or writes
+  the caller's registers without saving them); `inline_outlined_functions` marks them
+  all inline in one undo step. Re-decompile: the callee and its arguments appear in the
+  caller. The decompiler inlines a fragment that itself branches or calls at most once
+  per caller, so a second call site of the same fragment in one caller stays a call.
+- Trap-only functions (assert and crash stubs, `.cold.N` split paths in clang, Apple and
+  Swift code): Ghidra lifts `brk` and `ud2` as computed jumps and never marks a function
+  that only ends in them noreturn, so its callers decompile on past the crash with
+  `in_` / `unaff_` / `extraout_` variables. After analysis, `find_trap_functions` lists
+  them (including functions whose every path calls one) and `mark_trap_functions`
+  marks them noreturn in one undo step; callers then decompile to the trap and stop.

@@ -76,6 +76,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | C++ virtual tables | `analyze_vtable`, `find_vtables_containing` (which tables hold a function, at which slot), `find_vtable_callers` (indirect calls that may reach a slot) |
 | Variable storage, flow | `set_variable_storage`, `set_flow_override`, `clear_flow_and_repair` |
 | Prototype, convention, flags | `set_function_prototype`, `set_function_calling_convention`, `set_function_flags`, `set_function_thunk` |
+| Compiler fragments | `find_trap_functions` -> `mark_trap_functions` (crash-only functions to noreturn), `find_outlined_functions` -> `inline_outlined_functions` (LLVM outlined code to inline) |
 | Processor context | `get_context_registers`, `set_context_register` (ARM `TMode`, x86 `longMode`) |
 | Retype a variable | `retype_decompiler_variable` |
 | Comments | `set_comment` (`comment_type`: eol, pre, post, plate, repeatable), `set_decompiler_comment` (`line=` from `decompile_function(line_numbers=true)`), `set_function_comment`, `get_comment`, `get_function_comment`, `get_decompiler_comments` |
