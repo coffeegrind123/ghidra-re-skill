@@ -512,3 +512,37 @@ Lighthouse's Frida and Pin tracers write the same format.
 4. Several runs: import each under its own label. The read tools merge every label
    unless `label=` is given. Coverage is saved with the program; `clear_coverage`
    removes it (`uncolor=true` if it was imported with `color=`).
+5. `bookmarks=true` on import also bookmarks each function the run hit (type Info,
+   category `coverage:<label>`, its block and instruction counts), for Ghidra's
+   bookmark window: `list_bookmarks(category="coverage:<label>")`. `clear_coverage`
+   removes them with the label.
+
+### Executed code Ghidra never disassembled, after a `jmp reg`
+
+`not_disassembled` blocks that follow a `JMP`/`JMP reg` (not a `call`) are switch cases
+Ghidra never reached. Measured on a large Rust binary: every such block (116, in 12
+functions) sat behind an LLVM relative jump table that Ghidra left unresolved:
+
+```
+LEA  rcx,[T]                 ; table of int32 offsets from T
+MOVSXD rax,dword ptr [rcx + rax*4]
+ADD  rax,rcx
+JMP  rax                     ; get_switch_info: num_cases 0, or only 1-2 targets
+```
+
+The index is often an enum byte with no bounds check (`CMP AL,9; CMOVNZ ECX,EAX`
+folds the niche value into case 0), which the decompiler cannot bound. Such a function
+then fails to decompile whole ("Bad instruction count exceeded"), and even its bounded
+switches stay unresolved. `disassemble_at` alone makes the blocks code but does not
+put them in the function.
+
+Fix per jump:
+1. Table length: a preceding bound (`CMP ECX,0x55; JA` means 0x56 entries) if there is
+   one; otherwise the `CMP AL,N` of the enum fold (N entries), or up to the next
+   referenced address after `T` (the next table). Do not read past a bound: the next
+   table's entries decode as garbage targets.
+2. Read the entries (`execute`: `T + memory.getInt(T + 4*i)`), check that the
+   executed blocks after the jump are among the targets, `disassemble_at(flow="follow")`
+   each target.
+3. `set_switch_override(address=<jmp>, targets=[...])` in case order. It grows the
+   function body and the decompiler shows the switch.
