@@ -496,7 +496,10 @@ Run the target under a drcov tracer, then load the log into the program:
 drrun -t drcov -logdir /tmp/cov -- ./target input1     # DynamoRIO; add -dump_text for text
 ```
 
-Lighthouse's Frida and Pin tracers write the same format.
+Lighthouse's Frida and Pin tracers write the same format. Its `frida-drcov.py` needs
+Frida 16.1 (later versions break it) and attaches only to a running process: for a
+short-lived target, spawn it, hook `main` and start following the thread there. The
+hooked function's entry block will be missing from the log.
 
 1. `import_coverage(path=<log>, label="input1")`. The program is matched to the log's
    module by name; pass `module=` for another module (the error lists them). Check the
