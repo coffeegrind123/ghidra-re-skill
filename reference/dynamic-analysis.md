@@ -487,3 +487,28 @@ don't just bypass the guard.
 - **Long `docker exec` jobs get reaped (exit 137).** Run downloads / long polls **detached**
   (`docker exec -d …`, or `setsid … &`), writing to a file, then poll the file — same
   reason as §1's detached launch.
+
+## 8. Block coverage (drcov) back into Ghidra
+
+Run the target under a drcov tracer, then load the log into the program:
+
+```sh
+drrun -t drcov -logdir /tmp/cov -- ./target input1     # DynamoRIO; add -dump_text for text
+```
+
+Lighthouse's Frida and Pin tracers write the same format.
+
+1. `import_coverage(path=<log>, label="input1")`. The program is matched to the log's
+   module by name; pass `module=` for another module (the error lists them). Check the
+   result: `inside_instruction` near 0 and no `warning` mean the base is right
+   (otherwise pass `base=`, the address the module's first byte has in Ghidra).
+   `not_disassembled` and `outside_functions` are executed code that analysis missed:
+   `disassemble_at` / `create_function` there. `plt_stubs` are lazy-binding tails, not
+   missed code.
+2. `list_coverage(state="partial")`: functions the run entered without covering.
+   `state="missed"` for functions it never reached.
+3. `get_coverage(address=<function>)`: `one_sided` lists each branch only one side of
+   which ran. The untaken side is the code to reach next (which input flips it).
+4. Several runs: import each under its own label. The read tools merge every label
+   unless `label=` is given. Coverage is saved with the program; `clear_coverage`
+   removes it (`uncolor=true` if it was imported with `color=`).
