@@ -100,6 +100,17 @@ step). On a fresh import of a binary where this keeps happening, turn the analyz
 first: `configure_analyzer(name="Non-Returning Functions - Discovered", enabled=false)`,
 then `run_auto_analysis`.
 
+## Switches in Rust and LLVM PIC code
+
+- A `jmp reg` with no or few targets (`get_switch_info` num_cases 0-2), "Could not recover
+  jumptable", or a function that fails with "Bad instruction count exceeded" is usually a
+  relative jump table Ghidra did not bound (Rust enum switches have no bounds check).
+  Run `recover_jump_tables` before documenting the function, or the documentation
+  covers only the cases Ghidra found.
+- An empty `get_switch_info` does not mean the decompiler failed: Ghidra's switch analyzer
+  often writes no references for switches decompile_function recovers itself. The tool
+  checks with the decompiler before overriding (`override="auto"`).
+
 ## Strings and xrefs
 
 - **Strings and xrefs exist only after the analyzers that create them ran.** On a program

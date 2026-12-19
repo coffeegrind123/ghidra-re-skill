@@ -539,13 +539,24 @@ then fails to decompile whole ("Bad instruction count exceeded"), and even its b
 switches stay unresolved. `disassemble_at` alone makes the blocks code but does not
 put them in the function.
 
-Fix per jump:
-1. Table length: a preceding bound (`CMP ECX,0x55; JA` means 0x56 entries) if there is
-   one; otherwise the `CMP AL,N` of the enum fold (N entries), or up to the next
-   referenced address after `T` (the next table). Do not read past a bound: the next
-   table's entries decode as garbage targets.
-2. Read the entries (`execute`: `T + memory.getInt(T + 4*i)`), check that the
-   executed blocks after the jump are among the targets, `disassemble_at(flow="follow")`
-   each target.
-3. `set_switch_override(address=<jmp>, targets=[...])` in case order. It grows the
-   function body and the decompiler shows the switch.
+Fix: `recover_jump_tables` (one undo step; preview it with `batch` `dry_run=true`):
+
+```
+recover_jump_tables(label="<coverage label>", verify=true)   # whole program
+recover_jump_tables(function="<function>")                    # one function
+```
+
+It finds every relative table, takes the length from a bounds check, the enum fold or
+an AND mask (else up to the next referenced address, cut at the first entry that is
+not code), disassembles the targets, sets them as the jump's references, writes a
+decompiler override where the decompiler cannot recover the switch itself
+(`override="auto"`), grows the function, and rescans the new code. Read each item's
+`length_rule`: `bound` and `enum_fold` are exact, `mask` and `next_reference` are
+upper bounds that may be short. With `label`, `executed_unreached` lists executed
+blocks still unreached (a short table, or one more to find); with `verify`,
+`still_failing` lists functions that still do not decompile. x86-64 only: other
+architectures return `supported=false`; there, `set_switch_override` by hand.
+
+Measured on a large Rust binary: 1,017 tables applied in one call (744 by the
+next-reference guess), 257 of 280 functions that had failed to decompile now did,
+and every executed block was reached afterwards.
