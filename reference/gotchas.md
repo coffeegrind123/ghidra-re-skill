@@ -111,6 +111,33 @@ then `run_auto_analysis`.
   often writes no references for switches decompile_function recovers itself. The tool
   checks with the decompiler before overriding (`override="auto"`).
 
+## Calls through GOT slots (Rust, `-fno-plt`)
+
+Code built without a PLT calls even its own functions through a GOT slot: `call [slot]`
+/ `jmp [slot]` on x86-64, `adrp; ldr xN, [xN, #off]; blr / br xN` on AArch64. The
+decompiler resolves such a call's target only after it has followed the flow, so:
+
+- A call to a noreturn function (Rust's panic and bounds-check helpers) falls through
+  into whatever follows, usually the next function: the C shows that function's code
+  after the call, or the whole decompile fails with "Bad instruction count exceeded".
+  Marking the callee noreturn does not help on its own.
+- A tail jump through a slot reads as a one-entry switch and the callee's code is
+  spliced in.
+- Ghidra grows the caller's body over code it reaches that way, so another function's
+  entry ends up inside it, and noreturn never propagates through the GOT (a function
+  whose only exit is `jmp [slot of abort]` stays unmarked).
+
+Signs: `get_xrefs_to` on a panic helper shows hundreds of COMPUTED_CALL callers; decompiled
+C continues after a call to a `panic`/`index` helper; `decompile_function` fails with "Bad
+instruction count exceeded" in a function with no big switch. Fix: `repair_got_flow`
+(whole program, one undo step; `verify=true` reports `failed_before`, `decompiles_now`,
+`spliced_before`, `spliced_after`). Run `recover_jump_tables` first: a stored switch
+override that moves to another function goes with its jump. On AArch64 the register
+that held the target can show as an extra argument until the callee has a prototype.
+
+Measured on a large Rust binary (x86-64, 23,000 functions): before, 74 functions failed to
+decompile and 3,172 showed code from outside their body; after one call, 4 and 321.
+
 ## Strings and xrefs
 
 - **Strings and xrefs exist only after the analyzers that create them ran.** On a program
