@@ -79,6 +79,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Prototype, convention, flags | `set_function_prototype`, `set_function_calling_convention`, `set_function_flags`, `set_function_thunk` |
 | Compiler fragments | `find_trap_functions` -> `mark_trap_functions` (crash-only functions to noreturn), `find_outlined_functions` -> `inline_outlined_functions` (LLVM outlined code to inline) |
 | Calls through GOT slots | `repair_got_flow` (Rust / `-fno-plt`: noreturn calls and tail jumps through a slot, functions merged into a caller) |
+| Direct tail jumps | `repair_tail_jumps` (`jcc f` / `jmp f` to other functions, functions merged into another body; needs `.eh_frame`) |
 | Processor context | `get_context_registers`, `set_context_register` (ARM `TMode`, x86 `longMode`) |
 | Retype a variable | `retype_decompiler_variable` |
 | Comments | `set_comment` (`comment_type`: eol, pre, post, plate, repeatable), `set_decompiler_comment` (`line=` from `decompile_function(line_numbers=true)`), `set_function_comment`, `get_comment`, `get_function_comment`, `get_decompiler_comments` |

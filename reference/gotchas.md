@@ -110,6 +110,10 @@ then `run_auto_analysis`.
 - An empty `get_switch_info` does not mean the decompiler failed: Ghidra's switch analyzer
   often writes no references for switches decompile_function recovers itself. The tool
   checks with the decompiler before overriding (`override="auto"`).
+- The C of a switch can show code of other functions although the jump's references are
+  right: the decompiler ignores references and measures an unbounded table itself, often
+  into the next table. The same `recover_jump_tables` call overrides those
+  (`decompiler: over_read`).
 
 ## Calls through GOT slots (Rust, `-fno-plt`)
 
@@ -137,6 +141,18 @@ that held the target can show as an extra argument until the callee has a protot
 
 Measured on a large Rust binary (x86-64, 23,000 functions): before, 74 functions failed to
 decompile and 3,172 showed code from outside their body; after one call, 4 and 321.
+
+## Conditional tail calls and merged functions
+
+`jcc f` to another function is a tail call that Ghidra leaves a jump (it converts only
+`jmp f`), so f's code is decompiled into the caller. A followed jump can also put a whole
+function inside another one's body: its entry has callers but no function.
+
+Fix: `repair_tail_jumps` (ELF with `.eh_frame`; whole program, one undo step), after
+`repair_got_flow`. It asks for an unwind entry at the target plus a call, a taken address,
+or jumps from several functions. It skips a target only one function refers to: GCC's
+`foo.cold` parts have unwind entries too, and turning that jump into a call would be
+wrong. The new call prints no arguments until the callee has a prototype.
 
 ## Strings and xrefs
 
