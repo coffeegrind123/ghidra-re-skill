@@ -123,12 +123,18 @@ then `run_auto_analysis`.
   `.eh_frame` neither check applies.
 - A skipped table's `reason` names the entry and address in the way. A table reported
   `applied` with "ends at entry N" was cut there: compare N with the source or the bound.
+- AArch64 tables hold 1-, 2- or 4-byte offsets, scaled by 4, from a code address of their
+  own (`adr xB, L; ldrb wO,[xT,xI]; add xB,xB,xO,lsl #2; br xB`). The same tool recovers
+  them. A guessed length (`next_reference`) is harder to check by eye than on x86-64: a
+  junk byte times 4 still leads into the same function. `length_rule: classes` is a
+  two-level table (printf-like format parsers), and exact.
 
 ## Computed goto (interpreters, regex engines)
 
 `mov rax,[rbx]; jmp rax` repeated all over one function, each time with "Could not recover
 jumptable", is threaded code: every bytecode instruction holds the address of its handler.
-No table or index is at the jump. `recover_jump_tables` takes the labels from data
+No table or index is at the jump (or an indexed one, `ldr x,[t,i,lsl #3]; br x`, whose
+handlers are then the run of pointers at `t`). `recover_jump_tables` takes the labels from data
 (pointers into the middle of that function, `length_rule: labels`), so the handlers join
 the function and every dispatch jump references all of them. Only one jump gets a
 decompiler override: the C shows one switch over all handlers, and each handler ends in an
@@ -156,8 +162,18 @@ C continues after a call to a `panic`/`index` helper; `decompile_function` fails
 instruction count exceeded" in a function with no big switch. Fix: `repair_got_flow`
 (whole program, one undo step; `verify=true` reports `failed_before`, `decompiles_now`,
 `spliced_before`, `spliced_after`). Run `recover_jump_tables` first: a stored switch
-override that moves to another function goes with its jump. On AArch64 the register
-that held the target can show as an extra argument until the callee has a prototype.
+override that moves to another function goes with its jump.
+
+On AArch64 the register that held the target would show as an extra argument of the
+repaired call, so the tool gives the call a call-site prototype with the arguments the
+callee itself uses (`arguments_set`; `list_call_prototypes` shows them). When the callee's
+real prototype is known, `set_function_prototype` on it replaces them all. Do not run
+Decompiler Parameter ID for this: a committed prototype also changes the calls inside that
+function, and on a measured library it spoiled more calls than it fixed.
+
+A function that starts in the middle of a string or other data, and "fails with no pcode",
+comes from the same missing noreturn: constant propagation carried the panic's argument
+into the next function. The tool removes these (`false_functions`).
 
 Measured on a large Rust binary (x86-64, 23,000 functions): before, 74 functions failed to
 decompile and 3,172 showed code from outside their body; after one call, 4 and 321.
@@ -174,6 +190,11 @@ it, and be called, have its address taken, or be jumped to. GCC's `foo.cold` par
 unwind entries too, but start inside foo's frame (or unaligned, when foo has none); turning
 that jump into a call would be wrong, so it is skipped with that reason. The new call prints
 no arguments until the callee has a prototype.
+
+"Error recovering jumptable: Bad partial clone" is a decompiler limit: a conditional tail
+call to a function that does not return, in a function with a jump table. The tool leaves
+such a jump a jump and says so. If you marked the callee noreturn afterwards, run the tool
+again: it takes the override back.
 
 ## Strings and xrefs
 

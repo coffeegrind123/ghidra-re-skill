@@ -36,7 +36,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Disassemble | `disassemble_function` *L* (paged: `offset`, `limit`, `include_bytes`), `decode_instruction`, `decode_instructions`, `disassemble_functions` |
 | Variables | `list_decompiler_variables`, `get_function_vars`, `find_variable_accesses` (every read and write of one variable) |
 | What is at an address | `get_address_info`, `get_code_unit`, `get_type_info`, `read_bytes` |
-| Control flow | `get_basic_blocks`, `get_cfg_edges`, `get_switch_info`, `list_switches`, `set_switch_override`, `recover_jump_tables` (x86-64 relative tables and computed gotos Ghidra left unresolved) |
+| Control flow | `get_basic_blocks`, `get_cfg_edges`, `get_switch_info`, `list_switches`, `set_switch_override`, `recover_jump_tables` (x86-64 and AArch64 tables and computed gotos Ghidra left unresolved) |
 | Operands, registers | `get_operand_value`, `find_register_value` (constant propagation over the function), `get_register_name`, `get_processor_info` |
 | Running code | `emulate_function` (one function in Ghidra's p-code emulator: arguments and buffers in, return value and buffers out, imports stubbed) |
 | Coverage (drcov) | `import_coverage`, `list_coverage` (hit / missed / partial functions), `get_coverage` (blocks, one-sided branches), `list_coverage_labels`, `clear_coverage` |
@@ -78,7 +78,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Variable storage, flow | `set_variable_storage`, `set_flow_override`, `clear_flow_and_repair` |
 | Prototype, convention, flags | `set_function_prototype`, `set_function_calling_convention`, `set_function_flags`, `set_function_thunk` |
 | Compiler fragments | `find_trap_functions` -> `mark_trap_functions` (crash-only functions to noreturn), `find_outlined_functions` -> `inline_outlined_functions` (LLVM outlined code to inline) |
-| Calls through GOT slots | `repair_got_flow` (Rust / `-fno-plt`: noreturn calls and tail jumps through a slot, functions merged into a caller) |
+| Calls through GOT slots | `repair_got_flow` (Rust / `-fno-plt`: noreturn calls and tail jumps through a slot, functions merged into a caller, arguments of repaired AArch64 calls) |
 | Direct tail jumps | `repair_tail_jumps` (`jcc f` / `jmp f` to other functions, functions merged into another body; needs `.eh_frame`) |
 | Processor context | `get_context_registers`, `set_context_register` (ARM `TMode`, x86 `longMode`) |
 | Retype a variable | `retype_decompiler_variable` |

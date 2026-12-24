@@ -552,10 +552,11 @@ not code), disassembles the targets, sets them as the jump's references, writes 
 decompiler override where the decompiler cannot recover the switch itself
 (`override="auto"`), grows the function, and rescans the new code. Read each item's
 `length_rule`: `bound` and `enum_fold` are exact, `mask` and `next_reference` are
-upper bounds that may be short, `labels` is a computed goto (gotchas.md). Run
+upper bounds that may be short, `classes` (AArch64) is exact, `labels` is a computed goto
+(gotchas.md). Run
 `repair_got_flow` again afterwards in a no-PLT binary. With `label`, `executed_unreached` lists executed
 blocks still unreached (a short table, or one more to find); with `verify`,
-`still_failing` lists functions that still do not decompile. x86-64 only: other
+`still_failing` lists functions that still do not decompile. x86-64 and AArch64: other
 architectures return `supported=false`; there, `set_switch_override` by hand.
 
 Measured on a large Rust binary: 1,017 tables applied in one call (744 by the
