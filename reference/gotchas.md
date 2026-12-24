@@ -114,6 +114,26 @@ then `run_auto_analysis`.
   right: the decompiler ignores references and measures an unbounded table itself, often
   into the next table. The same `recover_jump_tables` call overrides those
   (`decompiler: over_read`).
+- **Run `repair_got_flow` again after `recover_jump_tables`** in a no-PLT binary. The
+  cases it makes code can hold new calls and tail jumps through GOT slots.
+- A table never leads out of the jump's own function, so its length also ends at the
+  jump's unwind entry (`.eh_frame`). The exception is a case GCC moved to `foo.cold`,
+  which has an entry of its own: it counts as a case when it is in the same stack state
+  as the jump, and the false `foo.cold` function is removed (`reason` says so). Without
+  `.eh_frame` neither check applies.
+- A skipped table's `reason` names the entry and address in the way. A table reported
+  `applied` with "ends at entry N" was cut there: compare N with the source or the bound.
+
+## Computed goto (interpreters, regex engines)
+
+`mov rax,[rbx]; jmp rax` repeated all over one function, each time with "Could not recover
+jumptable", is threaded code: every bytecode instruction holds the address of its handler.
+No table or index is at the jump. `recover_jump_tables` takes the labels from data
+(pointers into the middle of that function, `length_rule: labels`), so the handlers join
+the function and every dispatch jump references all of them. Only one jump gets a
+decompiler override: the C shows one switch over all handlers, and each handler ends in an
+indirect call, which is the next dispatch. Do not override the rest by hand; with
+dozens of handlers the decompiler then times out.
 
 ## Calls through GOT slots (Rust, `-fno-plt`)
 
@@ -149,10 +169,11 @@ decompile and 3,172 showed code from outside their body; after one call, 4 and 3
 function inside another one's body: its entry has callers but no function.
 
 Fix: `repair_tail_jumps` (ELF with `.eh_frame`; whole program, one undo step), after
-`repair_got_flow`. It asks for an unwind entry at the target plus a call, a taken address,
-or jumps from several functions. It skips a target only one function refers to: GCC's
-`foo.cold` parts have unwind entries too, and turning that jump into a call would be
-wrong. The new call prints no arguments until the callee has a prototype.
+`repair_got_flow`. The target must start an unwind entry with the stack as a call leaves
+it, and be called, have its address taken, or be jumped to. GCC's `foo.cold` parts have
+unwind entries too, but start inside foo's frame (or unaligned, when foo has none); turning
+that jump into a call would be wrong, so it is skipped with that reason. The new call prints
+no arguments until the callee has a prototype.
 
 ## Strings and xrefs
 

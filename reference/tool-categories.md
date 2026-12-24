@@ -36,7 +36,7 @@ hidden: call them through `call(tool, arguments, database)`, as a `batch` op
 | Disassemble | `disassemble_function` *L* (paged: `offset`, `limit`, `include_bytes`), `decode_instruction`, `decode_instructions`, `disassemble_functions` |
 | Variables | `list_decompiler_variables`, `get_function_vars`, `find_variable_accesses` (every read and write of one variable) |
 | What is at an address | `get_address_info`, `get_code_unit`, `get_type_info`, `read_bytes` |
-| Control flow | `get_basic_blocks`, `get_cfg_edges`, `get_switch_info`, `list_switches`, `set_switch_override`, `recover_jump_tables` (x86-64 relative tables Ghidra left unresolved) |
+| Control flow | `get_basic_blocks`, `get_cfg_edges`, `get_switch_info`, `list_switches`, `set_switch_override`, `recover_jump_tables` (x86-64 relative tables and computed gotos Ghidra left unresolved) |
 | Operands, registers | `get_operand_value`, `find_register_value` (constant propagation over the function), `get_register_name`, `get_processor_info` |
 | Running code | `emulate_function` (one function in Ghidra's p-code emulator: arguments and buffers in, return value and buffers out, imports stubbed) |
 | Coverage (drcov) | `import_coverage`, `list_coverage` (hit / missed / partial functions), `get_coverage` (blocks, one-sided branches), `list_coverage_labels`, `clear_coverage` |
