@@ -97,7 +97,7 @@ no fall-through edge, no `ret` or epilogue after it, and a callee that plainly r
 Fix: `set_function_flags(address=<callee>, noreturn=false)`, then
 `clear_flow_and_repair(address=<a call site>)` to rebuild the code it cut off (one undo
 step). On a fresh import of a binary where this keeps happening, turn the analyzer off
-first: `configure_analyzer(name="Non-Returning Functions - Discovered", enabled=false)`,
+first: `configure_analyzer(name="Non-Returning Functions - Discovered", enabled="off")`,
 then `run_auto_analysis`.
 
 ## Switches in Rust and LLVM PIC code
