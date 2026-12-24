@@ -141,6 +141,12 @@ decompiler override: the C shows one switch over all handlers, and each handler 
 indirect call, which is the next dispatch. Do not override the rest by hand; with
 dozens of handlers the decompiler then times out.
 
+A large interpreter can also exhaust memory during auto-analysis: "Decompiler Switch
+Analysis" decompiles pieces of the loop side by side, one process per core, and each took
+3.4 GB on CPython 3.11. Before analysing such a binary, open it without auto-analysis, call
+`configure_analyzer(name="Decompiler Switch Analysis", enabled="off")`, then
+`run_auto_analysis`, and let `recover_jump_tables` find the switches.
+
 ## Calls through GOT slots (Rust, `-fno-plt`)
 
 Code built without a PLT calls even its own functions through a GOT slot: `call [slot]`
